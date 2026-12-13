@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>AR Кошка</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.4.0/dist/aframe-extras.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <script>
+      AFRAME.registerComponent('cat-interact', {
+        init: function () {
+          const colors = ['#ff8fab', '#ffd166', '#a0c4ff', '#bdb2ff', '#ffadad'];
+          let i = 0;
+          const ring = document.querySelector('#magic-ring');
+          const cat = document.querySelector('#cat-model');
+
+          const triggerMagic = () => {
+            i = (i + 1) % colors.length;
+            ring.setAttribute('color', colors[i]);
+            cat.setAttribute('animation__jump', {
+              property: 'position',
+              from: '0 0.15 0',
+              to: '0 0.45 0',
+              dur: 250,
+              dir: 'alternate',
+              loop: 2,
+              easing: 'easeOutQuad'
+            });
+          };
+
+          window.addEventListener('click', triggerMagic);
+          window.addEventListener('touchstart', triggerMagic);
+        }
+      });
+    </script>
+  </head>
+
+  <body style="margin: 0; overflow: hidden;">
+    <a-scene
+      embedded
+      vr-mode-ui="enabled: false"
+      arjs="sourceType: webcam; debugUIEnabled: false;"
+      cat-interact
+    >
+      <a-light type="ambient" color="#ffffff" intensity="0.9"></a-light>
+      <a-light type="directional" color="#fff3e0" intensity="0.8" position="1 3 2"></a-light>
+
+      <a-marker preset="hiro">
+        <a-cylinder
+          position="0 0.05 0"
+          radius="0.65"
+          height="0.1"
+          color="#ffe5ec"
+          material="roughness: 0.4;"
+        ></a-cylinder>
+
+        <a-torus
+          id="magic-ring"
+          position="0 0.12 0"
+          rotation="90 0 0"
+          radius="0.72"
+          radius-tubular="0.02"
+          color="#ff8fab"
+          animation="property: rotation; from: 90 0 0; to: 90 360 0; loop: true; dur: 6000; easing: linear;"
+        ></a-torus>
+
+        <a-entity
+          id="cat-model"
+          gltf-model="url(cat_ar.glb)"
+          position="0 0.15 0"
+          rotation="0 0 0"
+          scale="0.5 0.5 0.5"
+          animation-mixer="clip: *; loop: repeat;"
+        ></a-entity>
+
+        <a-entity
+          position="0 0.6 0"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear;"
+        >
+          <a-sphere position="0.75 0.1 0" radius="0.05" color="#ffd166"></a-sphere>
+          <a-sphere position="-0.75 -0.1 0" radius="0.04" color="#a0c4ff"></a-sphere>
+          <a-sphere position="0 0.25 0.75" radius="0.045" color="#ff8fab"></a-sphere>
+          <a-sphere position="0 -0.15 -0.75" radius="0.05" color="#caffbf"></a-sphere>
+        </a-entity>
+
+        <a-ring
+          position="0 0.65 -0.45"
+          radius-inner="0.55"
+          radius-outer="0.62"
+          theta-start="0"
+          theta-length="180"
+          color="#ffd166"
+          material="side: double; opacity: 0.85;"
+        ></a-ring>
+      </a-marker>
+
+      <a-entity camera></a-entity>
+    </a-scene>
+  </body>
+</html>
